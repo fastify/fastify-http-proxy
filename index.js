@@ -1078,11 +1078,15 @@ async function fastifyHttpProxy (fastify, opts) {
       }
     }
 
+    if (!dest) {
+      dest = '/'
+    }
+
     if (queryParams) {
       dest += `?${qs.stringify(queryParams)}`
     }
 
-    return { url: dest || '/', options: replyOpts, rewritePrefix: effectiveRewritePrefix }
+    return { url: dest, options: replyOpts, rewritePrefix: effectiveRewritePrefix }
   }
 
   function fromParameters (url, params = {}, prefix = '/') {

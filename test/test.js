@@ -1226,6 +1226,79 @@ async function run () {
     const body = await response.text()
     t.assert.strictEqual(body, 'this is /api2/a')
   })
+
+  test('rewritePrefix empty forwards root with query string to / instead of prefix', async t => {
+    const upstream = Fastify()
+    upstream.get('/', async (request) => {
+      return request.raw.url
+    })
+    upstream.get('/api', async (request) => {
+      return `unexpected:${request.raw.url}`
+    })
+
+    await upstream.listen({ port: 0 })
+    t.after(() => upstream.close())
+
+    const receivedDests = []
+    let fromParametersUrl
+
+    const proxyServer = Fastify()
+    proxyServer.register(proxy, {
+      upstream: `http://localhost:${upstream.server.address().port}`,
+      prefix: '/api',
+      rewritePrefix: '',
+      preHandler (request, reply, done) {
+        fromParametersUrl = reply.fromParameters(request.url, request.params, '/api').url
+        done()
+      },
+      handler (request, reply, dest, options) {
+        receivedDests.push(dest)
+        return reply.from(dest, options)
+      }
+    })
+
+    await proxyServer.listen({ port: 0 })
+    t.after(() => proxyServer.close())
+
+    const baseUrl = `http://localhost:${proxyServer.server.address().port}`
+
+    for (const [reqPath, expectedUrl, expectedFromParams] of [
+      ['/api', '/', '/'],
+      ['/api/?a=1', '/?a=1', '/?a=1'],
+      ['/api?a=1', '/?a=1', '/?a=1']
+    ]) {
+      const response = await fetch(`${baseUrl}${reqPath}`)
+      t.assert.strictEqual(response.status, 200)
+      t.assert.strictEqual(await response.text(), expectedUrl)
+      t.assert.strictEqual(fromParametersUrl, expectedFromParams)
+    }
+
+    t.assert.deepStrictEqual(receivedDests, ['/', '/', '/'])
+  })
+
+  test('parameterized prefix with empty rewritePrefix forwards root with query string to /', async t => {
+    const upstream = Fastify()
+    upstream.get('/', async (request) => {
+      return request.raw.url
+    })
+
+    await upstream.listen({ port: 0 })
+    t.after(() => upstream.close())
+
+    const proxyServer = Fastify()
+    proxyServer.register(proxy, {
+      upstream: `http://localhost:${upstream.server.address().port}`,
+      prefix: '/:tenant/api',
+      rewritePrefix: ''
+    })
+
+    await proxyServer.listen({ port: 0 })
+    t.after(() => proxyServer.close())
+
+    const response = await fetch(`http://localhost:${proxyServer.server.address().port}/acme/api?a=1`)
+    t.assert.strictEqual(response.status, 200)
+    t.assert.strictEqual(await response.text(), '/?a=1')
+  })
 }
 
 run()
