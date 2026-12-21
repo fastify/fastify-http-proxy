@@ -83,7 +83,7 @@ server.listen({ port: 3000 });
 
 Notice that in this case, it is important to use the `prefix` option to tell the proxy how to properly route the requests across different upstreams.
 
-Also, notice paths in `upstream` are ignored, so you need to use `rewritePrefix` to specify the target base path.
+Also, notice that a path in `upstream` is used as the default `rewritePrefix`: with `upstream: 'http://localhost:4001/base'` and `prefix: '/api'`, a request to `/api/nested` is forwarded to `/base/nested`. Set `rewritePrefix` explicitly to override that default.
 
 For other examples, see [`example.js`](examples/example.js).
 
@@ -135,7 +135,7 @@ request.
 
 ### `rewritePrefix`
 
-Rewrite the prefix to the specified string. Default: `''`.
+Rewrite the prefix to the specified string. Default: the pathname of `upstream` (for example `/base` for `upstream: 'http://localhost:4001/base'`), or `/` when `upstream` has no path.
 
 Destination paths containing dot-segments that could escape the rewritten prefix are rejected with a `400` response. This check also accounts for percent-encoded `/` and `\` path separators.
 
