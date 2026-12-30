@@ -73,7 +73,7 @@
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
     "typescript": "~6.0.2",
-    "tstyche": "^7.0.0",
+    "tstyche": "^8.0.0",
     "why-is-node-running": "^3.2.2"
   },
   "dependencies": {
