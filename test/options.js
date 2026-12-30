@@ -73,6 +73,12 @@ test('validateOptions', (t) => {
   assert.throws(() => validateOptions({ ...requiredOptions, wsHooks: { onPong: '1' } }), /wsHooks.onPong must be a function/)
   assert.doesNotThrow(() => validateOptions({ ...requiredOptions, wsHooks: { onPong: () => { } } }))
 
+  assert.throws(() => validateOptions({ ...requiredOptions, wsHooks: { onConnect: '1' } }), /wsHooks.onConnect must be a function/)
+  assert.doesNotThrow(() => validateOptions({ ...requiredOptions, wsHooks: { onConnect: () => { } } }))
+
+  assert.throws(() => validateOptions({ ...requiredOptions, wsHooks: { onDisconnect: '1' } }), /wsHooks.onDisconnect must be a function/)
+  assert.doesNotThrow(() => validateOptions({ ...requiredOptions, wsHooks: { onDisconnect: () => { } } }))
+
   // set all values
   assert.doesNotThrow(() => validateOptions({
     ...requiredOptions,

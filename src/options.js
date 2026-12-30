@@ -92,6 +92,14 @@ function validateOptions (options) {
     if (wsHooks.onPong !== undefined && typeof wsHooks.onPong !== 'function') {
       throw new Error('wsHooks.onPong must be a function')
     }
+
+    if (wsHooks.onConnect !== undefined && typeof wsHooks.onConnect !== 'function') {
+      throw new Error('wsHooks.onConnect must be a function')
+    }
+
+    if (wsHooks.onDisconnect !== undefined && typeof wsHooks.onDisconnect !== 'function') {
+      throw new Error('wsHooks.onDisconnect must be a function')
+    }
   } else {
     options.wsHooks = {
       onReconnect: undefined,
