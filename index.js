@@ -822,6 +822,17 @@ function generateRewritePrefix (prefix, opts) {
   return rewritePrefix
 }
 
+// Joins the rewritten prefix with the rest of the path. A prefix that ends with
+// '/' is matched together with that slash, so the rest has no leading slash and
+// the separator has to be put back.
+function joinRewritePrefix (rewritePrefix, rest) {
+  if (rest === '' || rest.startsWith('/') || rewritePrefix.endsWith('/')) {
+    return rewritePrefix + rest
+  }
+
+  return `${rewritePrefix}/${rest}`
+}
+
 // Find the raw path boundary matching the router-normalized prefix without decoding the suffix.
 function getRawPrefixLength (path, prefix, options) {
   if (options.ignoreDuplicateSlashes) {
@@ -1056,7 +1067,7 @@ async function fastifyHttpProxy (fastify, opts) {
       }
 
       if (rawPrefixLength !== -1) {
-        dest = rewritePrefixWithVariables + dest.slice(rawPrefixLength)
+        dest = joinRewritePrefix(rewritePrefixWithVariables, dest.slice(rawPrefixLength))
         effectiveRewritePrefix = rewritePrefixWithVariables
       }
     } else {
@@ -1074,7 +1085,7 @@ async function fastifyHttpProxy (fastify, opts) {
       }
 
       if (rawPrefixLength !== -1) {
-        dest = rewritePrefix + dest.slice(rawPrefixLength)
+        dest = joinRewritePrefix(rewritePrefix, dest.slice(rawPrefixLength))
       }
     }
 

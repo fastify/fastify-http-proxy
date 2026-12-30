@@ -83,6 +83,50 @@ test('HTTP paths cannot escape rewritePrefix', async t => {
   t.assert.strictEqual(matrixParams.body, 'internal:/internal/foo;v=1/bar')
 })
 
+test('a trailing-slash prefix keeps the separator before a rewritePrefix without one', async t => {
+  const backend = Fastify()
+  const frontend = Fastify()
+  const frontendWithPath = Fastify()
+
+  t.after(async () => {
+    await frontend.close()
+    await frontendWithPath.close()
+    await backend.close()
+  })
+
+  backend.all('/*', request => request.url)
+  await backend.listen({ port: 0, host: '127.0.0.1' })
+  const upstream = `http://127.0.0.1:${backend.server.address().port}`
+
+  frontend.register(proxy, {
+    upstream,
+    prefix: '/pub/',
+    rewritePrefix: '/internal'
+  })
+  await frontend.listen({ port: 0, host: '127.0.0.1' })
+
+  const port = frontend.server.address().port
+  const nested = await request(port, '/pub/foo')
+  t.assert.strictEqual(nested.statusCode, 200)
+  t.assert.strictEqual(nested.body, '/internal/foo')
+
+  const exact = await request(port, '/pub/')
+  t.assert.strictEqual(exact.statusCode, 200)
+  t.assert.strictEqual(exact.body, '/internal')
+
+  // Without rewritePrefix the upstream pathname is the prefix, and needs the
+  // same separator for a prefix that ends with '/'.
+  frontendWithPath.register(proxy, {
+    upstream: `${upstream}/base`,
+    prefix: '/pub/'
+  })
+  await frontendWithPath.listen({ port: 0, host: '127.0.0.1' })
+
+  const viaUpstreamPath = await request(frontendWithPath.server.address().port, '/pub/foo')
+  t.assert.strictEqual(viaUpstreamPath.statusCode, 200)
+  t.assert.strictEqual(viaUpstreamPath.body, '/base/foo')
+})
+
 test('HTTP paths are validated against a dynamic upstream once per request', async t => {
   const backend = Fastify()
   const frontend = Fastify()
