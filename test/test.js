@@ -712,6 +712,29 @@ async function run () {
     t.assert.strictEqual(body, 'this is "variable-api" endpoint with id 123')
   })
 
+  test('prefix with variables and a trailing slash keeps the rest of the path', async t => {
+    const proxyServer = Fastify()
+
+    proxyServer.register(proxy, {
+      upstream: `http://localhost:${origin.server.address().port}`,
+      prefix: '/api/:id/',
+      rewritePrefix: '/safe/:id/'
+    })
+
+    await proxyServer.listen({ port: 0 })
+
+    t.after(() => {
+      proxyServer.close()
+    })
+
+    const port = proxyServer.server.address().port
+    const nested = await fetch(`http://localhost:${port}/api/123/nested`)
+    t.assert.strictEqual(await nested.text(), '/safe/123/nested')
+
+    const root = await fetch(`http://localhost:${port}/api/123/`)
+    t.assert.strictEqual(await root.text(), '/safe/123/')
+  })
+
   test('prefix (complete path) and rewritePrefix with variables and similar path', async t => {
     const proxyServer = Fastify()
 

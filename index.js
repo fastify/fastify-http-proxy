@@ -1029,7 +1029,10 @@ async function fastifyHttpProxy (fastify, opts) {
       }
 
       const requestedPathElements = normalizedPath.split('/')
-      const prefixPathWithVariables = normalizedPrefix.split('/').map((_, index) => requestedPathElements[index]).join('/')
+      const prefixParts = normalizedPrefix.split('/')
+      const prefixPathWithVariables = prefixParts.map((part, index) =>
+        index === prefixParts.length - 1 && part === '' ? '' : requestedPathElements[index]
+      ).join('/')
       const decodedPrefixPath = decodeURI(prefixPathWithVariables)
 
       let rewritePrefixWithVariables = rewritePrefix
