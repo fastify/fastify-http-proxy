@@ -135,7 +135,7 @@ request.
 
 ### `rewritePrefix`
 
-Rewrite the prefix to the specified string. Default: the pathname of `upstream` (for example `/base` for `upstream: 'http://localhost:4001/base'`), or `/` when `upstream` has no path.
+Rewrite the prefix to the specified string. Default: the pathname of `upstream` (for example `/base` for `upstream: 'http://localhost:4001/base'`), or `/` when `upstream` has no path. When `upstream` has a path, `rewritePrefix` must be equal to it or nested under it.
 
 Destination paths containing dot-segments that could escape the rewritten prefix are rejected with a `400` response. This check also accounts for percent-encoded `/` and `\` path separators.
 
